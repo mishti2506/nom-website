@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NOM (Note On Me)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ffe7e9, #f3f9f7);
+      color: #3a3a3a;
+    }
+
+    header {
+      background: #65bfa8;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(101, 191, 168, 0.5);
+    }
+
+    header img {
+      height: 120px;
+      display: block;
+      margin: 0 auto 10px auto;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    #toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 15px 20px;
+      background: #f3f9f7;
+      justify-content: center;
+      border-bottom: 1px solid #a3d2ca;
+    }
+
+    #toolbar select, #toolbar button {
+      padding: 10px 14px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #toolbar button {
+      background: #65bfa8;
+      color: white;
+      border: none;
+    }
+
+    #toolbar button:hover {
+      background: #4ca890;
+    }
+
+    #tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 20px;
+      background: #a3d2ca;
+      justify-content: center;
+    }
+
+    .tab {
+      background: #c8e3db;
+      padding: 8px 18px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 500;
+      border: 1px solid #65bfa8;
+      color: #3a3a3a;
+    }
+
+    .tab:hover {
+      background: #b0d9cc;
+    }
+
+    .tab.active {
+      background: #65bfa8;
+      color: white;
+    }
+
+    #editor {
+      width: 90%;
+      height: 70vh;
+      margin: 25px auto;
+      display: block;
+      padding: 20px;
+      font-size: 18px;
+      font-family: 'Times New Roman', serif;
+      border: 2px solid #a3d2ca;
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.06);
+      outline: none;
+      resize: none;
+      transition: 0.3s;
+      color: #3a3a3a;
+    }
+
+    #editor:focus {
+      border-color: #65bfa8;
+    }
+
+    /* Popups shared styling */
+    #popup, #newSheetPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .popup-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      width: 300px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      color: #3a3a3a;
+    }
+
+    .popup-content p {
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .popup-btn {
+      padding: 8px 16px;
+      font-size: 14px;
+      border: none;
+      border-radius: 5px;
+      margin: 0 8px;
+      cursor: pointer;
+    }
+
+    .yes-btn {
+      background-color: #65bfa8;
+      color: white;
+    }
+
+    .yes-btn:hover {
+      background-color: #4ca890;
+    }
+
+    .no-btn {
+      background-color: #f44336;
+      color: white;
+    }
+
+    #sheetNameInput {
+      width: 100%;
+      padding: 8px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      color: #3a3a3a;
+    }
+
+    #createSheetBtn {
+      margin-top: 15px;
+      background: #65bfa8;
+      color: white;
+      border: none;
+    }
+    #createSheetBtn:hover {
+      background: #4ca890;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="NOM.png" alt="NOM Logo" />
+  <h1>Note on Me</h1>
+</header>
+
+<div id="toolbar">
+  <select id="fontSelect">
+    <option value="Arial">Arial</option>
+    <option value="Georgia">Georgia</option>
+    <option value="Courier New">Courier New</option>
+    <option value="Verdana">Verdana</option>
+    <option value="Times New Roman" selected>Times New Roman</option>
+  </select>
+
+  <select id="sizeSelect">
+    <option value="14px">14px</option>
+    <option value="16px">16px</option>
+    <option value="18px" selected>18px</option>
+    <option value="20px">20px</option>
+    <option value="24px">24px</option>
+  </select>
+
+  <button onclick="askToSave()">💾 Save</button>
+  <button onclick="openNewSheetPopup()">➕ New Sheet</button>
+</div>
+
+<div id="tabs"></div>
+
+<textarea id="editor" placeholder="Start writing your note here..."></textarea>
+
+<!-- Save confirmation popup -->
+<div id="popup">
+  <div class="popup-content">
+    <p>Do you want to save the note?</p>
+    <button class="popup-btn yes-btn" onclick="confirmSave(true)">Yes</button>
+    <button class="popup-btn no-btn" onclick="confirmSave(false)">No</button>
+  </div>
+</div>
+
+<!-- New sheet popup -->
+<div id="newSheetPopup">
+  <div class="popup-content">
+    <p>Enter name for new sheet:</p>
+    <input type="text" id="sheetNameInput" placeholder="e.g. Homework Notes" />
+    <button class="popup-btn yes-btn" id="createSheetBtn">Create</button>
+    <button class="popup-btn no-btn" onclick="closeNewSheetPopup()">Cancel</button>
+  </div>
+</div>
+
+<script>
+  let currentTab = "Sheet 1";
+  let notes = JSON.parse(localStorage.getItem("nomNotes")) || {
+    "Sheet 1": ""
+  };
+
+  function loadTabs() {
+    const tabsContainer = document.getElementById('tabs');
+    tabsContainer.innerHTML = '';
+    for (const name in notes) {
+      const tab = document.createElement('div');
+      tab.className = 'tab' + (name === currentTab ? ' active' : '');
+      tab.textContent = name;
+      tab.onclick = () => switchTab(name);
+      tabsContainer.appendChild(tab);
+    }
+  }
+
+  function switchTab(name) {
+    askToSave(() => {
+      currentTab = name;
+      document.getElementById('editor').value = notes[name];
+      loadTabs();
+    });
+  }
+
+  function openNewSheetPopup() {
+    document.getElementById('sheetNameInput').value = '';
+    document.getElementById('newSheetPopup').style.display = 'flex';
+  }
+
+  function closeNewSheetPopup() {
+    document.getElementById('newSheetPopup').style.display = 'none';
+  }
+
+  document.getElementById('createSheetBtn').onclick = function () {
+    const name = document.getElementById('sheetNameInput').value.trim();
+    if (name && !notes[name]) {
+      closeNewSheetPopup();
+      askToSave(() => {
+        notes[name] = "";
+        currentTab = name;
+        document.getElementById('editor').value = "";
+        loadTabs();
+      });
+    } else if (notes[name]) {
+      alert("A sheet with this name already exists.");
+    }
+  };
+
+  function askToSave(callback = null) {
+    document.getElementById('popup').style.display = "flex";
+    window.saveCallback = callback;
+  }
+
+  function confirmSave(shouldSave) {
+    document.getElementById('popup').style.display = "none";
+    if (shouldSave) {
+      const content = document.getElementById('editor').value;
+      notes[currentTab] = content;
+      localStorage.setItem('nomNotes', JSON.stringify(notes));
+    }
+    if (typeof window.saveCallback === "function") {
+      window.saveCallback();
+    }
+    window.saveCallback = null;
+  }
+
+  document.getElementById('fontSelect').onchange = function () {
+    document.getElementById('editor').style.fontFamily = this.value;
+  };
+
+  document.getElementById('sizeSelect').onchange = function () {
+    document.getElementById('editor').style.fontSize = this.value;
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadTabs();
+    document.getElementById('editor').value = notes[currentTab];
+  });
+</script>
+
+</body>
+</html>
